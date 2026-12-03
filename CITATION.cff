@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the versioned software release and the accompanying paper, Matching-Based Evaluation for Dynamic Treatment Regimes."
+type: software
+license: MIT
+title: "Sequential DTR Matching: Sequential Matching and Inference for Dynamic Treatment Regimes"
+version: 0.1.0-rc1
+authors:
+  - family-names: Jiang
+    given-names: Tianyang
+  - family-names: Yu
+    given-names: Mengxin
+  - family-names: Zhao
+    given-names: Ying-Qi
+  - family-names: Small
+    given-names: Dylan
+  - family-names: Yu
+    given-names: Ruoqi
+abstract: "R functions for sequential matching, common stratification, reference-weighted Hajek and augmented estimation, analytic variances, and balance diagnostics. The current two-stage working-model interface trains on all unmatched individuals using unpenalized backward OLS and supports independently resampled training and matched evaluation pools."
+keywords:
+  - dynamic treatment regimes
+  - sequential matching
+  - stratification
+  - causal inference
+  - augmentation
