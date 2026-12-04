@@ -1,4 +1,4 @@
-name: R source checks
+name: R package checks
 
 on:
   push:
@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  _R_CHECK_FORCE_SUGGESTS_: "false"
 
 jobs:
   portable-checks:
@@ -36,5 +39,7 @@ jobs:
           if (!requireNamespace("Matrix", quietly = TRUE)) {
             install.packages("Matrix", repos = "https://cloud.r-project.org")
           }
-      - name: Check sources, inference, designs and examples
+      - name: Check installed interfaces, inference, designs and examples
         run: Rscript --vanilla scripts/check.R
+      - name: Build and check the R package
+        run: Rscript --vanilla scripts/package-check.R
