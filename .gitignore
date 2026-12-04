@@ -36,3 +36,8 @@ output/
 .check-results/
 .Rlib/
 .r-lib/
+
+# R package build/check artifacts
+*.Rcheck/
+.Rcheck/
+00LOCK*/
