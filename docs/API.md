@@ -1,14 +1,12 @@
 # API and input conventions
 
-Load definitions from the repository root:
+Install the package as described in the repository README, then load its public functions:
 
 ```r
-source("load.R")
-api <- new.env(parent = globalenv())
-load_sequential_design(".", api)
+library(sequentialDTRmatching)
 ```
 
-Loading does not fit models, run Gurobi, attach optional packages, or read study data. Functions below are called as `api$function_name(...)`. The names beginning with `longitudinal_`, `.long_`, or `external_two_stage_` include implementation helpers; use the documented entry points for analysis.
+Loading does not fit models, run Gurobi, attach optional solver packages, or read study data. Public functions can be called directly or with `sequentialDTRmatching::function_name(...)`. Use `?function_name` for the installed help pages. Names beginning with `longitudinal_`, `.long_`, or `external_two_stage_` include internal implementation helpers and are not exported as public interfaces. The repository's `load.R` is retained only for source-workflow compatibility; it is unnecessary after package installation.
 
 ## Common design inputs
 
@@ -26,7 +24,7 @@ Outcomes are supplied only after design construction. Missing values, factors, a
 ## Matching and stratification
 
 ```r
-fit <- api$run_longitudinal_design(
+fit <- run_longitudinal_design(
   X = X, A = A, rules = rules, S = 3L,
   balance_features = balance_features,
   ratios = c(1, 1),
@@ -44,7 +42,7 @@ For separate operations, `match_longitudinal(X, A, ...)` returns `matched_index`
 ## SMD and support diagnostics
 
 ```r
-diag <- api$diagnose_saved_longitudinal_design(fit, S = 3L)
+diag <- diagnose_saved_longitudinal_design(fit, S = 3L)
 diag$balance_summary
 diag$follower_support
 diag$checks
@@ -57,8 +55,8 @@ The same object includes target preservation, branch support, regime follower su
 ## Estimation on a saved design
 
 ```r
-hajek <- api$analyze_longitudinal_design(fit, Y, S = 3L, method = "hajek")
-aug <- api$analyze_longitudinal_design(
+hajek <- analyze_longitudinal_design(fit, Y, S = 3L, method = "hajek")
+aug <- analyze_longitudinal_design(
   fit, Y, S = 3L, method = "augmented", history_bases = history_bases
 )
 aug$estimates
@@ -70,13 +68,13 @@ For `method="augmented"`, the workflow trains on the complement of `fit$matched_
 
 ## Direct external fitting and inference
 
-Each `train` and `target` list has `id`, `A`, `rules`, and `history_bases`. Training also requires `Y`; target `Y` is used only by final estimation/bootstrap. The two pools have disjoint source IDs. Every input matrix must have row names equal to `as.character(id)` in order, and basis column names/order must agree across pools. See [the synthetic example](../examples/external_augmented.R) for complete objects.
+Each `train` and `target` list has `id`, `A`, `rules`, and `history_bases`. Training also requires `Y`; target `Y` is used only by final estimation/bootstrap. The two pools have disjoint source IDs. Every input matrix must have row names equal to `as.character(id)` in order, and basis column names/order must agree across pools. See [the synthetic example](../examples/external_augmented.R) for complete objects. The same script is installed at `system.file("examples", "external_augmented.R", package = "sequentialDTRmatching")`.
 
 ```r
-work <- api$fit_external_outcomes_two_stage(train, target)
+work <- fit_external_outcomes_two_stage(train, target)
 pred <- work$predictions
 
-aug <- api$estimate_augmented_variance_longitudinal(
+aug <- estimate_augmented_variance_longitudinal(
   Y = target$Y, A = target$A, strata = strata,
   rules = target$rules, predictions = pred, q_ref = c(.5, .5)
 )
@@ -91,7 +89,7 @@ For general K, supply n-by-K prediction matrices directly, or use the saved-desi
 ## Two-sample bootstrap
 
 ```r
-boot <- api$bootstrap_external_two_stage(
+boot <- bootstrap_external_two_stage(
   train, target, strata, B = 1000L, seed = 1L, q_ref = c(.5, .5)
 )
 boot$complete
@@ -103,4 +101,11 @@ Original pool IDs must be unique. The bootstrap preserves repeated source IDs in
 
 `summary` contains the original estimate, bootstrap SE, and normal interval; `draws` and the ID-bound sampling `plan` are also returned. A plan can be reused for other outcomes on the same design. This is an in-memory interface without checkpoint/resume or cluster submission. It does not reproduce the paper engine's exact draw stream.
 
-`diagnose_longitudinal_residuals()` expects a historical cross-fit object and is not an external-OLS diagnostic entry; use `diagnose_saved_longitudinal_design()` for the current design SMDs. Older within-sample cross-fitting helpers remain compatibility functions. They require an explicit legacy method choice and are not the current all-unmatched workflow.
+The internal `diagnose_longitudinal_residuals()` helper expects a historical cross-fit object and is not an exported external-OLS diagnostic entry. Use `diagnose_saved_longitudinal_design()` for current design SMDs. Older within-sample cross-fitting helpers remain internal compatibility functions. They require an explicit legacy method choice and are not the current all-unmatched workflow.
+
+
+## Candidate stratifications and model inspection
+
+`compare_longitudinal_strata(design_fit)` compares saved candidates in terms of size, balance, follower support and within-stratum homogeneity. A homogeneity threshold is optional and must be supplied deliberately; the package does not select a scientific cutoff automatically. `write_longitudinal_comparison()` exports a comparison object, and `print()` and `summary()` methods are registered for comparison and diagnostic results.
+
+For optimizer-free inspection, `build_longitudinal_match_model()` and `build_longitudinal_strata_model()` are exported. Their first argument is a design created by `prepare_longitudinal_design()`; a saved workflow also retains it as `fit$input`, and the installed help describes the structure. `stratify_longitudinal(..., return_model = TRUE)` is a convenient route directly from raw aligned inputs. Inspecting an optimization model does not produce a matched sample or certify feasibility of a particular proposed selection.

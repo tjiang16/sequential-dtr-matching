@@ -30,8 +30,7 @@ stratify_sample <- function(
     balance_extra_stage2 = NULL,
     return_model = FALSE
 ) {
-  library(Matrix)
-  library(gurobi)
+  # Dependencies are accessed by namespace; model construction needs no solver.
   
   stopifnot(is.matrix(X1), is.matrix(X2),
             length(A1) == nrow(X1),
@@ -266,7 +265,6 @@ stratify_sample <- function(
   n_srat2b  <- S
   n_sregime <- G  * S
   
-  off_z       <- 0L
   off_stc1    <- n_z
   off_stc2a   <- off_stc1 + n_stc1
   off_stc2b   <- off_stc2a + n_stc2a

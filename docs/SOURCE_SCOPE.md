@@ -1,6 +1,6 @@
 # Source scope
 
-This public source library was prepared from the project's December 2, 2026 method module, after the completed December 1 Appendix A.5 all-unmatched OLS update. Research data, private-input manifests, internal source hashes, historical cluster paths, and manuscript assets are not part of this repository.
+This package was prepared from the project's December 2, 2026 method module, after the completed December 1 Appendix A.5 all-unmatched OLS update. The initial source distribution was converted into an installable R package on December 4, 2026. Research data, private-input manifests, internal source hashes, historical cluster paths, and manuscript assets are not part of this repository.
 
 ## Project implementation
 
@@ -15,8 +15,10 @@ This public source library was prepared from the project's December 2, 2026 meth
 | `R/longitudinal_analysis.R` | Connects saved designs to estimation, using the original cohort's unmatched complement for the current fitted augmentation. |
 | `R/longitudinal_diagnostics.R`, `R/longitudinal_comparison.R` | Balance, support, residual, and candidate-stratification diagnostics. |
 | `R/longitudinal_bootstrap.R`, `R/longitudinal_bootstrap_checkpoint.R` | Historical within-sample bootstrap/cross-fitting support and reusable utility functions. These do not replace the current external two-pool bootstrap. |
-| `simulation/preset.R`, `simulation/adapters.R` | Optional fixed design and basis recipes from the project's simulation, without the study datasets or full execution pipeline. |
-| `load.R`, `examples/`, `tests/` | Public loading, synthetic demonstrations, and implementation checks. |
+| `simulation/preset.R`, `simulation/adapters.R` and their `inst/simulation/` mirrors | Optional fixed design and basis recipes from the project's simulation, without the study datasets or full execution pipeline. |
+| `DESCRIPTION`, `NAMESPACE`, `man/`, `inst/CITATION` | Package installation, public exports, installed help and citation metadata. |
+| `inst/examples/`, `examples/`, `tests/` | Installed synthetic demonstrations, source-checkout mirrors and implementation checks. |
+| `load.R` | Compatibility loader for an existing source workflow; ordinary package use calls `library(sequentialDTRmatching)`. |
 
 The two-stage external interface was checked against the frozen current Appendix A.5 implementation on one original LL and one original NL input. Predictions, point estimates, and analytic variances agreed exactly in those checks. The original inputs and that study-specific parity test are not needed for the portable synthetic test suite and are not distributed here. The public API's random plan is independent of the archived study's exact bootstrap stream.
 

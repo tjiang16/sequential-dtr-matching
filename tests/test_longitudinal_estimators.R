@@ -1,14 +1,15 @@
 #!/usr/bin/env Rscript
 # Independent equation-level checks. No optimization, cluster jobs or bootstrap
 # simulation outputs are read or modified.
-entry <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
-entry <- gsub("~+~", " ", entry, fixed = TRUE)
-tests_dir <- dirname(normalizePath(entry, mustWork = TRUE))
-module_dir <- dirname(tests_dir)
+# R CMD check feeds scripts through stdin; Rscript supplies --file.
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+entry <- if (length(file_arg)) gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE) else ""
+tests_dir <- if (nzchar(entry) && file.exists(entry)) dirname(normalizePath(entry)) else getwd()
+if (!file.exists(file.path(tests_dir, "helpers.R"))) stop("Run this suite from its tests directory or with Rscript")
 source(file.path(tests_dir, "helpers.R"))
+module_dir <- module <- repo <- system.file(package = "sequentialDTRmatching")
+if (!nzchar(module_dir)) stop("Install sequentialDTRmatching before running its tests")
 api <- load_module(module_dir)
-if (!exists("estimate_hajek_longitudinal", api, inherits = FALSE))
-  sys.source(file.path(module_dir, "R", "longitudinal_estimators.R"), envir = api)
 count_tests <- 0L
 count_skipped <- 0L
 test <- function(name, code) {

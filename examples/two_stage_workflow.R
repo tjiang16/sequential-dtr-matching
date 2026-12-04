@@ -4,27 +4,14 @@
 # Rscript examples/two_stage_workflow.R --solve --bootstrap # 20 illustrative draws
 
 two_stage_workflow_example <- local({
-  source_files <- vapply(sys.frames(), function(frame) {
-    value <- get0("ofile", envir = frame, inherits = FALSE)
-    if (is.character(value) && length(value) == 1L) value else ""
-  }, character(1L))
-  source_files <- source_files[nzchar(source_files)]
-  script <- if (length(source_files)) tail(source_files, 1L) else {
-    arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-    if (!length(arg)) stop("Run this example with Rscript or source().")
-    sub("^--file=", "", arg[1L])
-  }
-  script <- gsub("~+~", " ", script, fixed = TRUE)
-  repo <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
-
   function(solve = FALSE, bootstrap = FALSE, bootstrap_B = 20L) {
     for (flag in list(solve, bootstrap))
       if (!is.logical(flag) || length(flag) != 1L || is.na(flag))
         stop("solve and bootstrap must each be TRUE or FALSE")
     if (bootstrap && !solve) stop("Bootstrap requires an explicitly solved design: use --solve --bootstrap")
-    api <- new.env(parent = environment())
-    sys.source(file.path(repo, "load.R"), api)
-    api$load_sequential_design(repo, api)
+    if (!requireNamespace("sequentialDTRmatching", quietly = TRUE))
+      stop("Install sequentialDTRmatching before running this example.")
+    api <- asNamespace("sequentialDTRmatching")
     bootstrap_B <- api$longitudinal_boot_integer(bootstrap_B, "bootstrap_B", 2L)
 
     dat <- api$longitudinal_boot_rng(20261202L, {

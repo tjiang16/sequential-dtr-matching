@@ -1,0 +1,27 @@
+Package: sequentialDTRmatching
+Type: Package
+Title: Sequential Matching and Inference for Dynamic Treatment Regimes
+Version: 0.1.0
+Authors@R: c(
+    person("Tianyang", "Jiang", email = "tjiang16@illinois.edu", role = c("aut", "cre")),
+    person("Mengxin", "Yu", role = "aut"),
+    person("Ying-Qi", "Zhao", role = "aut"),
+    person("Dylan", "Small", role = "aut"),
+    person("Ruoqi", "Yu", role = "aut"))
+Description: Constructs common matched designs and strata for evaluating
+    dynamic treatment regimes with binary actions. Provides reference-weighted
+    Hajek and augmented regime-mean estimates, analytic variances, and
+    covariate-balance and support diagnostics. Two-stage working models use
+    unpenalized backward least squares trained on all unmatched individuals,
+    with independently resampled training and evaluation pools for bootstrap
+    inference. Optimization uses the separately installed and licensed
+    'Gurobi' solver; loading and non-optimization inference do not require it.
+License: MIT + file LICENSE
+URL: https://github.com/tjiang16/sequential-dtr-matching
+BugReports: https://github.com/tjiang16/sequential-dtr-matching/issues
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: Matrix, stats, utils
+Suggests: gurobi
+SystemRequirements: Gurobi Optimizer with a valid license (optional, for optimization)
+NeedsCompilation: no

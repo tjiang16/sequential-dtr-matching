@@ -1,36 +1,19 @@
 # A standalone, illustrative K=3 example, independent of the simulation preset.
 # From any working directory:
-#   Rscript /absolute/path/to/sequential_design/examples/three_stage.R
+#   Rscript /absolute/path/to/sequential-dtr-matching/examples/three_stage.R
 # Add --no-extra to omit the optional balance-feature matrices.
 # Add --solve only when you explicitly want bounded Gurobi optimization.
 # Sourcing this file defines three_stage_example() without running it.
 
 three_stage_example <- local({
-  # Find this file whether invoked by Rscript or source(), including when the
-  # caller's working directory is outside the repository.
-  source_files <- vapply(sys.frames(), function(frame) {
-    value <- get0("ofile", envir = frame, inherits = FALSE)
-    if (is.character(value) && length(value) == 1L) value else ""
-  }, character(1))
-  source_files <- source_files[nzchar(source_files)]
-  script <- if (length(source_files)) {
-    tail(source_files, 1L)
-  } else {
-    arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-    if (!length(arg)) stop("Run this example with Rscript or source().")
-    sub("^--file=", "", arg[1L])
-  }
-  script <- gsub("~+~", " ", script, fixed = TRUE)
-  module_path <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
-
   function(solve = FALSE, include_extra_features = TRUE) {
     if (!is.logical(solve) || length(solve) != 1L || is.na(solve) ||
         !is.logical(include_extra_features) || length(include_extra_features) != 1L ||
         is.na(include_extra_features))
       stop("solve and include_extra_features must each be TRUE or FALSE.")
-    api <- new.env(parent = environment())
-    sys.source(file.path(module_path, "load.R"), envir = api)
-    api$load_sequential_design(module_path, envir = api)
+    if (!requireNamespace("sequentialDTRmatching", quietly = TRUE))
+      stop("Install sequentialDTRmatching before running this example.")
+    api <- asNamespace("sequentialDTRmatching")
 
     # Every binary treatment path appears with both marker profiles and four
     # replicates. This supplies two complete followers per relevant cell in a

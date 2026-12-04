@@ -1,12 +1,15 @@
 #!/usr/bin/env Rscript
 # Small actual resumable-bootstrap tests. Checkpoints live only in a temporary
 # directory, removed at exit; production checkpoints/cluster jobs are untouched.
-entry <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
-entry <- gsub("~+~", " ", entry, fixed = TRUE)
-tests_dir <- dirname(normalizePath(entry, mustWork = TRUE)); module_dir <- dirname(tests_dir)
+# R CMD check feeds scripts through stdin; Rscript supplies --file.
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+entry <- if (length(file_arg)) gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE) else ""
+tests_dir <- if (nzchar(entry) && file.exists(entry)) dirname(normalizePath(entry)) else getwd()
+if (!file.exists(file.path(tests_dir, "helpers.R"))) stop("Run this suite from its tests directory or with Rscript")
 source(file.path(tests_dir, "helpers.R"))
+module_dir <- module <- repo <- system.file(package = "sequentialDTRmatching")
+if (!nzchar(module_dir)) stop("Install sequentialDTRmatching before running its tests")
 api <- load_module(module_dir)
-sys.source(file.path(module_dir, "R", "longitudinal_bootstrap_checkpoint.R"), api)
 count_tests <- 0L
 test <- function(name, code) { force(code); count_tests <<- count_tests + 1L; cat("PASS:", name, "\n") }
 root <- tempfile("longitudinal-bootstrap-tests-"); dir.create(root)

@@ -19,12 +19,20 @@ test <- function(name, code) {
   cat("PASS:", name, "\n")
 }
 
-load_module <- function(module_dir, simulation = FALSE) {
-  destination <- new.env(parent = globalenv())
-  loader <- new.env(parent = globalenv())
-  source(file.path(module_dir, "load.R"), local = loader)
-  if (simulation) loader$load_simulation_design(module_dir, envir = destination)
-  else loader$load_sequential_design(module_dir, envir = destination)
+# Expose installed bindings to test helpers without sourcing production files.
+# Function closures keep their real package namespace; mocks clone only the
+# functions they exercise and never modify that namespace.
+load_module <- function(module_dir = NULL, simulation = FALSE) {
+  ns <- asNamespace("sequentialDTRmatching")
+  bindings <- ls(ns, all.names = TRUE)
+  bindings <- bindings[!bindings %in% c(".__NAMESPACE__.", ".__S3MethodsTable__.", ".packageName")]
+  destination <- list2env(mget(bindings, ns, inherits = FALSE), parent = ns)
+  if (simulation) {
+    for (file in c("preset.R", "adapters.R")) {
+      path <- system.file("simulation", file, package = "sequentialDTRmatching", mustWork = TRUE)
+      sys.source(path, envir = destination)
+    }
+  }
   destination
 }
 
@@ -151,6 +159,8 @@ with_fake_solver <- function(fun, solver = function(...) stop("Unexpected solver
     if (!is.call(expr)) return(expr)
     if (identical(expr[[1L]], as.name("library")) && length(expr) >= 2L &&
         identical(expr[[2L]], as.name("gurobi"))) return(quote(NULL))
+    if (identical(expr[[1L]], as.name("requireNamespace")) && length(expr) >= 2L &&
+        identical(expr[[2L]], "gurobi")) return(quote(TRUE))
     head <- expr[[1L]]
     if (is.call(head) && identical(head[[1L]], as.name("::")) &&
         identical(head[[2L]], as.name("gurobi"))) {

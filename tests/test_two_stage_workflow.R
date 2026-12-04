@@ -1,11 +1,14 @@
 #!/usr/bin/env Rscript
 # Portable checks use inspection models and an explicitly constructed toy split.
 # --solve additionally exercises the real Gurobi workflow on synthetic data.
-entry <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
-entry <- gsub("~+~", " ", entry, fixed = TRUE)
-tests_dir <- dirname(normalizePath(entry, mustWork = TRUE))
-repo <- dirname(tests_dir)
+# R CMD check feeds scripts through stdin; Rscript supplies --file.
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+entry <- if (length(file_arg)) gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE) else ""
+tests_dir <- if (nzchar(entry) && file.exists(entry)) dirname(normalizePath(entry)) else getwd()
+if (!file.exists(file.path(tests_dir, "helpers.R"))) stop("Run this suite from its tests directory or with Rscript")
 source(file.path(tests_dir, "helpers.R"))
+module_dir <- module <- repo <- system.file(package = "sequentialDTRmatching")
+if (!nzchar(module_dir)) stop("Install sequentialDTRmatching before running its tests")
 args <- commandArgs(trailingOnly = TRUE)
 if (length(setdiff(args, "--solve"))) stop("Only the optional --solve argument is supported")
 

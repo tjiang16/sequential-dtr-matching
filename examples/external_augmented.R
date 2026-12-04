@@ -1,19 +1,10 @@
 # Minimal external two-stage OLS -> matched prediction -> analytic inference.
 # Rscript examples/external_augmented.R; synthetic fixed design, no optimization.
 external_augmented_example <- local({
-  paths <- vapply(sys.frames(), function(f) {
-    p <- get0("ofile", f, inherits = FALSE)
-    if (is.character(p) && length(p) == 1L) p else ""
-  }, character(1L))
-  paths <- paths[nzchar(paths)]
-  script <- if (length(paths)) tail(paths, 1L) else
-    sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
-  script <- gsub("~+~", " ", script, fixed = TRUE)
-  module <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
   function() {
-    api <- new.env(parent = environment())
-    sys.source(file.path(module, "load.R"), api)
-    api$load_sequential_design(module, api)
+    if (!requireNamespace("sequentialDTRmatching", quietly = TRUE))
+      stop("Install sequentialDTRmatching before running this example.")
+    api <- asNamespace("sequentialDTRmatching")
     pools <- api$longitudinal_boot_rng(20261202L, {
       make_pool <- function(n, prefix) {
         ids <- paste0(prefix, seq_len(n))

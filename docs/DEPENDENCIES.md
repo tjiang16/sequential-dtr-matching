@@ -1,47 +1,50 @@
 # Dependencies and runtime
 
-R >= 4.1.0 is required by the source syntax; the recorded tested version is below. This repository is a source library. No `install.packages()` call is needed for the library itself: source `load.R` and call `load_sequential_design()` with the repository path.
+`sequentialDTRmatching` is an installable R package. The `DESCRIPTION` file records its R version requirement and dependencies. `Matrix` supports sparse optimization model construction; standard R packages supply statistical and utility functions. No optimizer, license file, or study data is installed with this package.
 
 | Operation | Requirements |
 |---|---|
-| Load definitions | R |
-| External two-stage OLS; supplied-prediction point/variance inference; minimal external example | Base R and standard R packages |
-| Build matching/stratification models; run the default method checks | R and Matrix |
-| Solve matching/stratification | Matrix, the Gurobi optimizer, its R interface, and a valid configured Gurobi license |
+| Install and load `sequentialDTRmatching` | R and the declared ordinary package dependencies, including Matrix |
+| External two-stage OLS and supplied-prediction inference | Installed sequentialDTRmatching; no solver or Gurobi license |
+| Construct optimization models and run default method tests | Installed sequentialDTRmatching; no solver or Gurobi license |
+| Solve matching or stratification | The above plus the Gurobi optimizer, its R interface, and the user's own configured license |
 
-The local release checks used R 4.5.2 on macOS and Matrix 1.7.4. These are recorded tested versions, not a claim that all earlier or later versions have been validated. The optimizer integration is separate from the license-free checks; solver status and feasibility are checked for returned incumbents.
-
-## Install Matrix
-
-From R:
+## Install the package
 
 ```r
-install.packages("Matrix")
+install.packages("remotes")
+remotes::install_github("tjiang16/sequential-dtr-matching", upgrade = "never")
+library(sequentialDTRmatching)
 ```
 
-If a Matrix release does not support your installed R version, update R or select a compatible Matrix release. You do not need Gurobi to load the definitions or run the default checks.
+These instructions apply once the package version has been uploaded. Installation from a private GitHub repository requires authorized GitHub access; configure authentication locally rather than embedding credentials in shared code. A downloaded source directory can be installed with `remotes::install_local("/path/to/sequential-dtr-matching", upgrade = "never")`, or `R CMD INSTALL` after its ordinary dependencies are available.
+
+`remotes` is an installation tool, not a runtime dependency of the package. A compatible Matrix version is normally installed as a declared dependency. If a newer Matrix release requires a newer R, update R or install a compatible Matrix version. See [validation](VALIDATION.md) for the environments actually checked.
 
 ## Configure optimization separately
+
+Gurobi is an optional runtime dependency. It is not needed for `library(sequentialDTRmatching)`, the default examples, or the default numerical tests. A request to solve an optimization model checks for the separately installed interface; a valid solver license is then required by Gurobi.
 
 Install Gurobi and its R interface using the [vendor instructions](https://docs.gurobi.com/projects/optimizer/en/current/reference/r/setup.html) for your platform, and configure your own license. This repository does not distribute the optimizer, its R package, or a license. Do not commit license files, license-server credentials, or environment-specific configuration.
 
 A loadability check is:
 
 ```r
-stopifnot(requireNamespace("Matrix", quietly = TRUE))
 stopifnot(requireNamespace("gurobi", quietly = TRUE))
 ```
 
-This does not test license validity. After configuration, use the explicit small optimization example:
+This checks the R interface, not license validity. After configuration, run a small explicit solve:
 
-```sh
-Rscript --vanilla examples/two_stage_workflow.R --solve
+```r
+source(system.file("examples", "two_stage_workflow.R",
+                   package = "sequentialDTRmatching", mustWork = TRUE))
+result <- two_stage_workflow_example(solve = TRUE)
 ```
 
-Use `--solve --bootstrap` only to request the additional bootstrap demonstration. The default check command and default example modes do not start optimization.
+Add `bootstrap = TRUE` only to request the small refitted bootstrap demonstration. The default `two_stage_workflow_example()` only constructs and inspects models.
 
 ## Reproduce an analysis
 
-Record `sessionInfo()`, solver version and settings, input/basis/regime definitions, reference probabilities, selected IDs, strata, and random seeds with your own results. A newer solver or different resource budget can return a different feasible incumbent; the source library does not promise bitwise-identical optimization results across environments. Preserve the saved design if the goal is to compare estimators on the same individuals and strata.
+Record `sessionInfo()`, package version, solver version and settings, input/basis/regime definitions, reference probabilities, selected IDs, strata, and random seeds with your own results. A newer solver or different resource budget can return a different feasible incumbent; the package does not promise bitwise-identical optimization results across environments. Preserve the saved design if the goal is to compare estimators on the same individuals and strata.
 
-No automatic package installation, remote execution, or cluster submission occurs when loading this library.
+Package loading does not install software, execute a remote task, submit cluster jobs, or access study data.

@@ -39,6 +39,11 @@ This bootstrap includes resampling variation in both fixed training and evaluati
 
 ## Relation to the paper implementations
 
-The public OLS workflow follows the all-unmatched fitting procedure used in the completed Appendix A.5 rerun. The paper's application uses the same backward training/prediction structure with its separately specified ridge models and application basis. This source library's new fitter implements OLS, not the application's ridge procedure.
+The public OLS workflow follows the all-unmatched fitting procedure used in the completed Appendix A.5 rerun. The paper's application uses the same backward training/prediction structure with its separately specified ridge models and application basis. This package's external fitter implements OLS, not the application's ridge procedure.
 
 The inference implementation and public OLS predictions were checked against original LL and NL simulation inputs; the recorded checks cover those fixtures, not a new full simulation run. Public bootstrap plans implement the same resampling procedure but do not claim the exact random stream of the frozen paper computation. Full paper reproduction archives are maintained separately from this function library.
+
+
+## Installed package interface
+
+Package installation changes loading, documentation and dependency handling, not the statistical specification above. The documented functions are exported through the package namespace and can be called after `library(sequentialDTRmatching)`. Helpers remain internal. Installation does not fit models or call Gurobi. The package's tests exercise installed functions and compare the current all-unmatched workflow with independent calculations; recorded execution results are listed in [validation](VALIDATION.md).

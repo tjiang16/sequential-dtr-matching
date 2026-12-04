@@ -3,7 +3,8 @@ message: "If you use this software, please cite the versioned software release a
 type: software
 license: MIT
 title: "Sequential DTR Matching: Sequential Matching and Inference for Dynamic Treatment Regimes"
-version: 0.1.0-rc1
+version: 0.1.0
+repository-code: "https://github.com/tjiang16/sequential-dtr-matching"
 authors:
   - family-names: Jiang
     given-names: Tianyang

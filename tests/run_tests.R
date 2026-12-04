@@ -1,10 +1,13 @@
 #!/usr/bin/env Rscript
 # Portable smoke checks: R + Matrix, no canonical tree, Gurobi, or license needed.
-entry <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
-entry <- gsub("~+~", " ", entry, fixed = TRUE)
-tests_dir <- dirname(normalizePath(entry, mustWork = TRUE))
-module_dir <- dirname(tests_dir)
+# R CMD check feeds scripts through stdin; Rscript supplies --file.
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+entry <- if (length(file_arg)) gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE) else ""
+tests_dir <- if (nzchar(entry) && file.exists(entry)) dirname(normalizePath(entry)) else getwd()
+if (!file.exists(file.path(tests_dir, "helpers.R"))) stop("Run this suite from its tests directory or with Rscript")
 source(file.path(tests_dir, "helpers.R"))
+module_dir <- module <- repo <- system.file(package = "sequentialDTRmatching")
+if (!nzchar(module_dir)) stop("Install sequentialDTRmatching before running its tests")
 assert(requireNamespace("Matrix", quietly = TRUE), "Matrix is required")
 initial_gurobi_loaded <- "gurobi" %in% loadedNamespaces()
 set.seed(123)

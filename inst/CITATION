@@ -1,0 +1,10 @@
+bibentry(
+  bibtype = "Manual",
+  title = "sequentialDTRmatching: Sequential Matching and Inference for Dynamic Treatment Regimes",
+  author = c(person("Tianyang", "Jiang"), person("Mengxin", "Yu"),
+             person("Ying-Qi", "Zhao"), person("Dylan", "Small"),
+             person("Ruoqi", "Yu")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/tjiang16/sequential-dtr-matching"
+)

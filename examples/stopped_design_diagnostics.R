@@ -1,23 +1,10 @@
 # Appendix C.6, K=2 or K=3: eligibility, design models and diagnostics.
-# Rscript /absolute/path/to/sequential_design/examples/stopped_design_diagnostics.R
+# Rscript /absolute/path/to/sequential-dtr-matching/examples/stopped_design_diagnostics.R
 # Optional CLI flags: --k=2, --solve, --output-dir=/absolute/new/report/path
 # Default: illustrative fixed selection/strata; no optimizer or file writes.
 # source() defines stopped_design_diagnostics_example() without executing it.
 
 stopped_design_diagnostics_example <- local({
-  source_files <- vapply(sys.frames(), function(frame) {
-    value <- get0("ofile", envir = frame, inherits = FALSE)
-    if (is.character(value) && length(value) == 1L) value else ""
-  }, character(1))
-  source_files <- source_files[nzchar(source_files)]
-  script <- if (length(source_files)) tail(source_files, 1L) else {
-    arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-    if (!length(arg)) stop("Run this example with Rscript or source().")
-    sub("^--file=", "", arg[1L])
-  }
-  script <- gsub("~+~", " ", script, fixed = TRUE)
-  module_path <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
-
   function(K = 3L, solve = FALSE, output_dir = NULL) {
     if (!is.numeric(K) || length(K) != 1L || is.na(K) || !K %in% 2:3)
       stop("K must be 2 or 3.")
@@ -26,9 +13,9 @@ stopped_design_diagnostics_example <- local({
     if (!is.null(output_dir) && (!is.character(output_dir) || length(output_dir) != 1L ||
         is.na(output_dir) || !nzchar(output_dir))) stop("output_dir must be a nonempty directory path.")
     K <- as.integer(K)
-    api <- new.env(parent = environment())
-    sys.source(file.path(module_path, "load.R"), envir = api)
-    api$load_sequential_design(module_path, envir = api)
+    if (!requireNamespace("sequentialDTRmatching", quietly = TRUE))
+      stop("Install sequentialDTRmatching before running this example.")
+    api <- asNamespace("sequentialDTRmatching")
 
     # Treatment 1 ends future decisions. The padded observed paths are
     # 10/01/00 or 100/010/001/000. Counts give a 1:1 ratio at every ELIGIBLE
