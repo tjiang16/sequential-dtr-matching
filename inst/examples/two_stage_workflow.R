@@ -1,7 +1,7 @@
 # Two-stage workflow on synthetic data. Sourcing only defines the function.
-# Rscript examples/two_stage_workflow.R                 # inspect models only
-# Rscript examples/two_stage_workflow.R --solve         # bounded Gurobi solves
-# Rscript examples/two_stage_workflow.R --solve --bootstrap # 20 illustrative draws
+# Rscript inst/examples/two_stage_workflow.R                 # inspect models only
+# Rscript inst/examples/two_stage_workflow.R --solve         # bounded Gurobi solves
+# Rscript inst/examples/two_stage_workflow.R --solve --bootstrap # 20 illustrative draws
 
 two_stage_workflow_example <- local({
   function(solve = FALSE, bootstrap = FALSE, bootstrap_B = 20L) {

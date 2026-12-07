@@ -8,8 +8,7 @@ complement and predicts the matched rows.
 }
 \usage{
 analyze_longitudinal_design(design_fit, Y, S = NULL,
-  method = c("hajek", "augmented", "bootstrap", "augmented_crossfit",
-    "bootstrap_crossfit"), control = list(), history_bases = NULL,
+  method = c("hajek", "augmented", "bootstrap"), control = list(), history_bases = NULL,
   predictions = NULL, prediction_ids = NULL)
 }
 \arguments{
@@ -19,19 +18,16 @@ including the full-cohort \code{input}, \code{matching}, original-row
 \item{Y}{Complete finite outcome vector in the original full-cohort input-row
 order, including matched and unmatched individuals.}
 \item{S}{One saved partition to use. May be omitted when exactly one partition exists.}
-\item{method}{\code{"hajek"} for reference-weighted Hajek analytic inference;
-\code{"augmented"} for current all-unmatched OLS plus augmented analytic
-inference; or \code{"bootstrap"} for independent training/evaluation resampling
-and model refitting. The explicit \code{"augmented_crossfit"} and
-\code{"bootstrap_crossfit"} values retain historical within-matched
-cross-fitting compatibility and do not implement the current external workflow.}
-\item{control}{Named arguments for the selected inference/bootstrap function,
-excluding saved input and reference-design fields. For example, use
-\code{list(conf_level = 0.95)} for analytic inference or
-\code{list(B = 1000L, seed = 1L)} for the current augmented bootstrap.
-\code{control$estimator = "hajek"} explicitly selects the historical fixed-cell
-Hajek bootstrap; it does not fit external outcome models. Unknown or reserved
-controls are rejected.}
+\item{method}{Use \code{"hajek"} or \code{"augmented"} for point estimates
+and analytic inference. Use \code{"bootstrap"} for fixed-design resampling.}
+\item{control}{Named arguments for the selected method. For bootstrap,
+\code{estimator = "augmented"} is the default. Set \code{estimator = "hajek"}
+to resample matched rows alone. Both accept \code{B}, \code{seed},
+\code{conf_level} and a compatible \code{plan} for the same design.
+The Hajek bootstrap also accepts \code{multiplicity}, \code{ci_method}
+(\code{"normal"} or \code{"percentile"}), \code{contrasts} (a numeric
+matrix with named rows and one named column per regime), and
+\code{allow_partial} (default \code{FALSE}).}
 \item{history_bases}{For automatic external fitting, list of two complete
 predecision numeric basis matrices in full-cohort order, with row names
 \code{as.character(seq_along(Y))}. Include the intended matching/stratification
@@ -63,6 +59,13 @@ matched original-row indices, selected \code{S}, and original/matched sizes.
 Current analytic augmentation also returns \code{outcome_fit} (\code{NULL}
 for externally supplied predictions) and \code{prediction_ids}. See the direct
 estimator and bootstrap help pages for their result fields.
+
+The Hajek bootstrap resamples within each stratum and observed treatment
+path, using the same row indices for all regimes. It returns \code{point},
+\code{draws}, \code{summary}, \code{covariance}, optional \code{contrasts},
+and the reusable \code{plan}. Check \code{complete}, \code{B_valid}
+and \code{errors} before using intervals. Failed draws remain in place.
+Partial summaries require explicit opt-in and at least two valid draws.
 }
 \seealso{\code{\link{run_longitudinal_design}},
 \code{\link{fit_external_outcomes_two_stage}},

@@ -1,5 +1,5 @@
 # Minimal external two-stage OLS -> matched prediction -> analytic inference.
-# Rscript examples/external_augmented.R; synthetic fixed design, no optimization.
+# Rscript inst/examples/external_augmented.R; synthetic fixed design, no optimization.
 external_augmented_example <- local({
   function() {
     if (!requireNamespace("sequentialDTRmatching", quietly = TRUE))
@@ -44,5 +44,5 @@ if (sys.nframe() == 0L) {
   result <- external_augmented_example()
   cat("Synthetic two-stage example; external all-row OLS, fixed strata, analytic variances.\n")
   print(result$comparison, row.names = FALSE)
-  cat("No matching, simulation rerun, tuning, bootstrap or output files.\n")
+  cat("This example uses a fixed design.\n")
 }

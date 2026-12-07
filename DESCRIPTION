@@ -1,7 +1,7 @@
 Package: sequentialDTRmatching
 Type: Package
 Title: Sequential Matching and Inference for Dynamic Treatment Regimes
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: c(
     person("Tianyang", "Jiang", email = "tjiang16@illinois.edu", role = c("aut", "cre")),
     person("Mengxin", "Yu", role = "aut"),

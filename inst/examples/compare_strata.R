@@ -1,5 +1,5 @@
 # Compare S using synthetic, explicitly fixed partitions by default.
-# Rscript examples/compare_strata.R --output-dir=/absolute/new/path
+# Rscript inst/examples/compare_strata.R --output-dir=/absolute/new/path
 # Add --solve to request actual matching/stratification with a Gurobi license.
 # source() defines the example without executing it.
 
@@ -50,10 +50,10 @@ compare_strata_example <- local({
     result <- api$compare_longitudinal_strata(design_fit, homogeneity_tolerance = .20)
     label <- if (solve) paste(
       "MODE: synthetic optimizer-fitted design; successful limited-budget solves do not certify global optimality.",
-      "These are not manuscript simulation or application results.") else paste(
+      "Illustrative synthetic data.") else paste(
       "MODE: illustrative fixed selection and partitions on synthetic data; no optimizer was called.",
       "Support failures and homogeneity values describe these fixed partitions only.",
-      "These are not manuscript simulation or application results.")
+      "Illustrative synthetic data.")
     result$interpretation <- c(label,
       "The example's homogeneity_tolerance=0.20 is chosen to demonstrate the interface; it is not a default or manuscript-prescribed cutoff.",
       result$interpretation)

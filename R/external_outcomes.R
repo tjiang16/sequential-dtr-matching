@@ -1,3 +1,4 @@
+# External outcomes two stage ----
 # External backward OLS for two binary decisions, both observed for every unit.
 # No simulation-specific rules, variable counts, matching, tuning or CV.
 # Each data object supplies id, A, rules, history_bases; training additionally Y.
@@ -131,7 +132,7 @@ external_two_stage_subset <- function(data, rows) {
 }
 
 # This resamples both pools independently and refits Q2 and every Q1 each draw.
-# No matching/stratification, CV, checkpointing, skipped failures or replacement draws.
+# Hold the design fixed and retain failed draws.
 bootstrap_external_two_stage <- function(train, target, strata, B = 1000L,
     q_ref = NULL, ratios = NULL, seed = 1L, plan = NULL, conf_level = .95) {
   train <- external_two_stage_data(train, training = TRUE)

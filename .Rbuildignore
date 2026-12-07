@@ -4,16 +4,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^README\.md$
-^CHANGELOG\.md$
 ^CITATION\.cff$
-^MANIFEST\.csv$
-^UPLOAD_CHANGES\.md$
-^VERSION$
-^load\.R$
-^examples$
-^simulation$
-^scripts$
-^docs$
 ^output$
 ^\.check-results$
 ^.*\.Rcheck$

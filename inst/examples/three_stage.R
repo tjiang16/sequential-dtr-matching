@@ -1,6 +1,6 @@
-# A standalone, illustrative K=3 example, independent of the simulation preset.
+# A standalone, illustrative K=3 example.
 # From any working directory:
-#   Rscript /absolute/path/to/sequential-dtr-matching/examples/three_stage.R
+#   Rscript inst/examples/three_stage.R
 # Add --no-extra to omit the optional balance-feature matrices.
 # Add --solve only when you explicitly want bounded Gurobi optimization.
 # Sourcing this file defines three_stage_example() without running it.
@@ -99,7 +99,6 @@ if (sys.nframe() == 0L) {
   example <- three_stage_example(solve = "--solve" %in% args,
                                  include_extra_features = !"--no-extra" %in% args)
   cat("Illustrative K=3 data: 64 rows; covariate dimensions 2, 3, 1; two regimes.\n")
-  cat("This example is independent of the simulation preset.\n")
   if ("--solve" %in% args) {
     cat("Explicit solve completed; retained rows:", length(example$fit$matched_index), "\n")
   } else {

@@ -1,5 +1,5 @@
 # Appendix C.6, K=2 or K=3: eligibility, design models and diagnostics.
-# Rscript /absolute/path/to/sequential-dtr-matching/examples/stopped_design_diagnostics.R
+# Rscript inst/examples/stopped_design_diagnostics.R
 # Optional CLI flags: --k=2, --solve, --output-dir=/absolute/new/report/path
 # Default: illustrative fixed selection/strata; no optimizer or file writes.
 # source() defines stopped_design_diagnostics_example() without executing it.
@@ -75,7 +75,7 @@ stopped_design_diagnostics_example <- local({
       mode <- "optimizer_fitted_synthetic_design"
       label <- paste("MODE: optimizer-fitted synthetic design. Actual bounded solver calls were used;",
         "the diagnostic report and saved solver history describe the returned incumbent.",
-        "These synthetic results are not manuscript simulation or application results.")
+        "Illustrative synthetic data.")
     } else {
       fit <- NULL
       strata <- 1L + as.integer(h > 4L)
@@ -86,7 +86,7 @@ stopped_design_diagnostics_example <- local({
       label <- paste("MODE: illustrative fixed selection and fixed strata; no optimizer was called.",
         "All synthetic input rows were retained by construction, and strata were assigned from the profile index.",
         "Model construction and diagnostics do not establish that an optimization produced this design.",
-        "These are demonstration outputs, not manuscript simulation or application results.")
+        "Illustrative synthetic data.")
     }
     stopped <- rowSums(!active) > 0L
     retention <- data.frame(mode = mode, K = K, original_n = n,

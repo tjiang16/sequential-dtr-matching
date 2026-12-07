@@ -46,7 +46,7 @@ intervals instead of silently discarding or replacing the draw.
 Matching, strata, basis definitions, regime rules and reference probabilities
 are fixed. The procedure does not repeat design construction or automatically
 account for the difference between matched-sample and population regime means.
-This in-memory interface supplies no checkpoint/resume or cluster submission.
+Save the returned plan to reuse the same draws for aligned outcomes.
 Its random stream need not equal a frozen paper-specific bootstrap computation.
 }
 \value{

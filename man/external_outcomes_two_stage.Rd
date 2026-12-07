@@ -45,7 +45,7 @@ Second-stage information enters the first-stage response, not its predictors.
 
 Every regression is unpenalized and must have full column rank and more training
 rows than columns. Rank deficiencies and failed numerical checks raise errors;
-there is no ridge fallback, cross-fitting, follower filtering, dropped column
+there is no ridge fallback, follower filtering, dropped column
 fallback or prediction clipping. All matched outcomes are reserved for final
 estimation. The caller defines the disjoint pools; the saved-design wrapper
 \code{\link{analyze_longitudinal_design}} obtains them from matched indices.
